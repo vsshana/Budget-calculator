@@ -63,6 +63,9 @@ h2{margin:0 0 12px;font-size:16px;font-weight:500}
 .inp input{border:0;background:transparent;color:var(--text);font:inherit;font-size:16px;width:100%;padding:10px 6px;outline:0;text-align:right;min-width:0}
 .inp:focus-within{border-color:#7fb0de;box-shadow:0 0 0 3px rgba(106,160,212,.28)}
 .quick .inp{width:100%}
+.srow{display:flex;gap:8px}
+.srow .inp{width:auto;flex:1;min-width:0}
+.sub{background:var(--lime);color:var(--lt);border:0;border-radius:14px;padding:0 20px;font:inherit;font-weight:500;font-size:15px;cursor:pointer}
 .quick .inp input{font-size:18px;text-align:left}
 .txt{width:100%;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:16px;color:var(--text);outline:0;margin-bottom:12px}
 .lbl{font-size:12px;color:var(--muted);display:block;margin:4px 0 6px}
@@ -100,7 +103,10 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,
 .nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:9px 0;border-radius:22px;color:var(--muted);font:inherit;font-size:11px;cursor:pointer;transition:background .2s}
 .nb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nb.on{background:var(--lime);color:var(--lt);font-weight:500}
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:#1b2430;color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:40;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
 <div class="app">
@@ -110,11 +116,12 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,
   <div class="card panel">
     <h1><span id="hi">Hello!</span><small>Plan your month</small></h1>
     <p>Enter your salary to see where your money goes.</p>
-    <div class="quick"><label for="salary2">Monthly salary</label><div class="inp"><span>₹</span><input id="salary2" type="number" inputmode="decimal" min="0" placeholder="Enter your salary"></div></div>
+    <div class="quick"><label for="salary2">Monthly salary</label><div class="srow"><div class="inp"><span>₹</span><input id="salary2" type="number" inputmode="decimal" min="0" placeholder="Enter your salary"></div><button class="sub" id="subSal" type="button">Submit</button></div></div>
     <div class="donut"><svg width="220" height="220" viewBox="0 0 220 220" id="ring"></svg><div class="mid"><div class="pill" id="pct">0%</div><span id="ofx">₹0 of ₹0</span></div></div>
     <div class="legend" id="legend"></div>
     <div><small style="font-size:12px;opacity:.9">Money left this month</small><div class="big" id="left">₹0</div></div>
     <div class="status" id="status" tabindex="0">Enter your salary above to get started</div>
+    <button class="btn" id="xl2" style="background:#fff">Download Excel file</button>
   </div>
   <div class="kpis">
     <div class="kpi"><div class="t">Total income<span class="tag">monthly</span></div><div class="v" id="k1">₹0</div></div>
@@ -132,6 +139,7 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,
   <div class="card"><h2>Monthly expenses</h2><div id="fields"></div><button class="btn ghost" id="reset">Reset all</button></div>
   <div class="card"><h2>Spending breakdown</h2><div class="vb" id="vb"></div></div>
   <div class="card"><h2>Savings rate</h2><div class="rate" id="rate">0%</div><div class="note" style="margin-top:4px">of your income stays with you</div><div class="gauge"><div id="gbar" style="width:0%"></div></div></div>
+  <div class="card"><h2>Export</h2><p class="note" style="margin:0 0 12px">Download your budget as an Excel file with formulas and a 12-month plan.</p><button class="btn" id="xl">Download Excel file</button></div>
 </section>
 
 <section class="page" id="p-analytics">
@@ -159,6 +167,7 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,
 </section>
 </div>
 
+<div id="toast" role="status"></div>
 <nav><div class="nbar">
   <button class="nb on" data-p="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</button>
   <button class="nb" data-p="budget"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg>Budget</button>
@@ -196,7 +205,7 @@ function calc(){
   const l=$("left");l.textContent=fmt(left);l.className="big"+(left<0?" neg":"");
   $("rate").textContent=rate.toFixed(0)+"%";$("gbar").style.width=Math.min(100,rate)+"%";
   $("status").classList.toggle("cta",!income);
-  $("status").textContent=!income?"Enter your salary above to get started ↑":left<0?"You are over budget by "+fmt(-left)+". Try trimming a category.":rate>=20?"Great job! You are saving "+rate.toFixed(0)+"% of your income.":"You are saving "+rate.toFixed(0)+"%. Aim for 20% or more if you can.";
+  $("status").textContent=!income?"Enter your salary above and tap Submit ↑":left<0?"You are over budget by "+fmt(-left)+". Try trimming a category.":rate>=20?"Great job! You are saving "+rate.toFixed(0)+"% of your income.":"You are saving "+rate.toFixed(0)+"%. Aim for 20% or more if you can.";
   const R=85,C=2*Math.PI*R,base=Math.max(income,spent);let off=0;
   let svg=`<circle cx="110" cy="110" r="${R}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="16"/>`;
   items.forEach(it=>{if(!it.v||!base)return;const len=it.v/base*C;svg+=`<circle cx="110" cy="110" r="${R}" fill="none" stroke="${it.col}" stroke-width="16" stroke-dasharray="${Math.max(0,len-2)} ${C}" stroke-dashoffset="${-off}"/>`;off+=len});
@@ -231,7 +240,8 @@ function calc(){
   try{const s={};ids.forEach(i=>s[i]=$(i).value);localStorage.setItem("budget",JSON.stringify(s))}catch(e){}
 }
 ids.forEach(i=>$(i).addEventListener("input",calc));
-$("salary2").addEventListener("input",()=>{$("salary").value=$("salary2").value;calc()});
+function submitSalary(){const v=parseFloat($("salary2").value);if(!(v>=0)){toast("Enter a valid salary amount.");$("salary2").focus();return}$("salary").value=v;calc();$("salary2").blur();toast("Salary "+fmt(v)+" added to your monthly income.")}
+$("subSal").onclick=submitSalary;$("salary2").addEventListener("keydown",e=>{if(e.key==="Enter")submitSalary()});
 $("reset").onclick=()=>{ids.forEach(i=>$(i).value="");calc()};
 $("status").onclick=()=>{if(!val("salary")&&!val("other"))$("salary2").focus()};
 function acct(){let a={};try{a=JSON.parse(localStorage.getItem("acct")||"{}")}catch(e){}
@@ -240,6 +250,30 @@ function acct(){let a={};try{a=JSON.parse(localStorage.getItem("acct")||"{}")}ca
   $("hi").textContent=a.name?"Hello, "+a.name.split(" ")[0]+"!":"Hello!";$("avb").textContent=ch;$("bigav").textContent=ch}
 $("saveAcct").onclick=()=>{try{localStorage.setItem("acct",JSON.stringify({name:$("nm").value.trim(),email:$("em").value.trim()}))}catch(e){}
   acct();$("saved").textContent="Saved. Your details stay on this device only."};
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3500)}
+async function exportXlsx(){
+  if(!window.XLSX){toast("Excel tool could not load. Check your internet and try again.");return}
+  const sal=val("salary"),oth=val("other"),inc=sal+oth,ex=cats.map(c=>val(c[0])),sp=ex.reduce((a,b)=>a+b,0),left=inc-sp;
+  const N=(v,f,z)=>{const c={t:"n",v:v};if(f)c.f=f;if(z)c.z=z;return c},P="0.0%",M="#,##0";
+  const rows=[["Budgetly - Monthly Budget"],["Generated",new Date().toLocaleDateString("en-IN")],[],
+    ["INCOME","Amount (INR)"],["Monthly salary",N(sal,null,M)],["Other income",N(oth,null,M)],["Total income",N(inc,"SUM(B5:B6)",M)],[],
+    ["EXPENSES","Amount (INR)","% of income"],
+    ...cats.map((c,i)=>[c[1],N(ex[i],null,M),N(inc?ex[i]/inc:0,`IF($B$7=0,0,B${10+i}/$B$7)`,P)]),
+    ["Total expenses",N(sp,"SUM(B10:B14)",M),N(inc?sp/inc:0,"IF($B$7=0,0,B15/$B$7)",P)],[],
+    ["SUMMARY"],["Money left (savings)",N(left,"B7-B15",M)],["Savings rate",N(inc?left/inc:0,"IF(B7=0,0,B18/B7)",P)],
+    ["Yearly savings",N(left*12,"B18*12",M)],["Yearly expenses",N(sp*12,"B15*12",M)]];
+  const now=new Date(),pr=[["Month","Income","Expenses","Savings","Cumulative savings"]];
+  for(let i=1;i<=12;i++){const r=i+1,d=new Date(now.getFullYear(),now.getMonth()+i,1);
+    pr.push([d.toLocaleString("en",{month:"short",year:"numeric"}),N(inc,"Budget!$B$7",M),N(sp,"Budget!$B$15",M),N(left,`B${r}-C${r}`,M),N(left*i,`SUM($D$2:D${r})`,M)])}
+  const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(rows),w2=XLSX.utils.aoa_to_sheet(pr);
+  w1["!cols"]=[{wch:28},{wch:16},{wch:14}];w2["!cols"]=[{wch:14},{wch:14},{wch:14},{wch:14},{wch:20}];
+  XLSX.utils.book_append_sheet(wb,w1,"Budget");XLSX.utils.book_append_sheet(wb,w2,"12-month plan");
+  const name="Budgetly-"+now.toISOString().slice(0,7)+".xlsx";
+  let d=null;try{d=window.claude&&await window.claude.use("downloads")}catch(e){}
+  if(d){try{await d.save({filename:name,data:XLSX.write(wb,{bookType:"xlsx",type:"array"})});toast("Excel file ready.")}catch(e){toast(e&&e.code==="declined"?"Download cancelled.":"Could not save here. Open the GitHub app link and try again.")}}
+  else{try{XLSX.writeFile(wb,name);toast("Excel file downloaded.")}catch(e){toast("Could not create the file.")}}
+}
+$("xl").onclick=exportXlsx;$("xl2").onclick=exportXlsx;
 acct();calc();show(location.hash.slice(1));
 </script>
 <script>
