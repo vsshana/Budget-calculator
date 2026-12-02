@@ -10,219 +10,213 @@
 <meta name="apple-mobile-web-app-title" content="Budgetly">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="icon" href="icons/icon-192.png">
-<title>Monthly Budget Calculator</title>
+<title>Budgetly</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef0f1;--card:#f8fafb;--card2:#ffffff;--text:#1b2430;--muted:#7a8794;--line:#dfe5ea;--panel:#86b0da;--panel-text:#fff;--lime:#d6f23a;--limetext:#1b2430;--c1:#3f78b5;--c2:#6aa0d4;--c3:#9cc2e6;--c4:#b9d86a;--c5:#d6f23a;--red:#d9534f;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171c;--card:#1b232b;--card2:#222c36;--text:#eef2f5;--muted:#8f9ca8;--line:#2d3844;--panel:#2f5d8c;--c1:#5b94cf;--c2:#4a7fb3;--c3:#7fb0de;--c4:#a5c24f}}
+:root{--text:#1b2430;--muted:#7d8a96;--line:rgba(120,140,160,.2);--lime:#d6f23a;--lt:#1b2430;--red:#d9534f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh}
-.app{max-width:1200px;margin:0 auto;padding:20px}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.logo{font-weight:600;font-size:22px;letter-spacing:-.3px}
-.tabs{display:flex;gap:6px;font-size:13px;color:var(--muted)}
-.tabs span{padding:8px 16px;border-radius:12px;cursor:pointer;transition:background .2s,color .2s;white-space:nowrap}
-.tabs span:hover{color:var(--text)}
-[hidden]{display:none!important}
-.chart{display:flex;align-items:flex-end;gap:6px;height:210px}
-.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;font-size:10px;color:var(--muted)}
-.chart b{width:100%;background:var(--c2);border-radius:6px 6px 0 0;min-height:2px;transition:height .5s}
-.chart div:last-child b{background:var(--lime)}
-.note{font-size:13px;color:var(--muted);margin:12px 0 0}
-.tip{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.tip:last-child{border-bottom:0}
-.tip .tag{height:fit-content;white-space:nowrap;margin-top:2px}
-.tip.alert .tag{background:var(--red);color:#fff}
-.tip.watch .tag{background:#f3c969}
-.tip.info .tag{background:var(--c3);color:#1b2430}
-.tip b{font-weight:500;font-size:15px}
-.tip p{margin:3px 0 0;font-size:13px;color:var(--muted)}
-.tabs .on{background:var(--card2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.06)}
-.grid{display:grid;grid-template-columns:330px 1fr;gap:16px}
-.card{background:var(--card);border-radius:20px;padding:20px;border:1px solid var(--line)}
-.panel{background:linear-gradient(170deg,var(--panel),#6f9ccb);color:var(--panel-text);border:0;display:flex;flex-direction:column;gap:14px}
-.panel h1{margin:0;font-size:26px;font-weight:600;line-height:1.1}
-.panel h1 small{display:block;font-weight:400;opacity:.65;font-size:24px}
-.panel p{margin:0;font-size:13px;opacity:.9;font-style:italic}
-.donut{position:relative;width:220px;height:220px;margin:6px auto}
-.donut svg{transform:rotate(-90deg)}
-.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--text);font-family:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden;background:radial-gradient(800px 480px at 95% 0%,rgba(214,242,58,.28),transparent 60%),radial-gradient(800px 600px at 10% 25%,rgba(134,176,218,.34),transparent 60%),#eef0f1;background-attachment:fixed}
+body::before{content:"Budgetly.";position:fixed;left:50%;top:5%;transform:translateX(-50%);font-size:min(30vw,300px);font-weight:600;letter-spacing:-.04em;color:rgba(30,50,70,.035);pointer-events:none;white-space:nowrap}
+.app{position:relative;max-width:560px;margin:0 auto;padding:16px 16px 120px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.logo{font-weight:600;font-size:24px;letter-spacing:-.4px}
+.avb{width:42px;height:42px;border-radius:50%;border:2px solid #fff;background:var(--lime);color:var(--lt);font:inherit;font-weight:600;font-size:16px;cursor:pointer;box-shadow:0 4px 12px rgba(100,130,160,.25)}
+.avb.act{outline:3px solid rgba(79,135,196,.4)}
+.page{display:none}
+.page.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.page.on{animation:none}}
+.card,.kpi{background:linear-gradient(145deg,rgba(255,255,255,.8),rgba(255,255,255,.36));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 32px rgba(110,140,170,.14);border-radius:26px;padding:20px;margin-bottom:14px}
+.card.panel{background:linear-gradient(170deg,#8fb8e0,#6a98c8);border:0;color:#fff;display:flex;flex-direction:column;gap:14px}
+.panel h1{margin:0;font-size:28px;font-weight:600;line-height:1.1}
+.panel h1 small{display:block;font-weight:400;opacity:.65;font-size:25px}
+.panel p{margin:0;font-size:13px;opacity:.92;font-style:italic}
 .pill{background:#fff;color:#1b2430;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:600}
-.mid span{font-size:13px;margin-top:6px;opacity:.95}
-.legend{display:flex;justify-content:space-between;font-size:12px;gap:6px;flex-wrap:wrap}
+.donut{position:relative;width:220px;height:220px;margin:4px auto}
+.donut svg{transform:rotate(-90deg)}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mid span{font-size:13px;margin-top:6px}
+.legend{display:flex;justify-content:space-between;font-size:12px;gap:6px}
 .legend div{display:flex;flex-direction:column;align-items:center;gap:2px}
-.legend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.legend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px;box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
 .legend b{font-size:16px;font-weight:500}
-.score small{font-size:12px;opacity:.85}
-.score .big{font-size:50px;font-weight:300;line-height:1.05;margin-top:2px;word-break:break-all}
-.score .big.neg{color:#ffd6d3}
-.status{background:rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;font-size:13px}
-.status.cta{background:var(--lime);color:var(--limetext);font-weight:500;cursor:pointer;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(214,242,58,.55)}50%{box-shadow:0 0 0 7px rgba(214,242,58,0)}}
+.big{font-size:52px;font-weight:300;line-height:1.05;word-break:break-all}
+.big.neg{color:#ffe0dd}
+.status{background:rgba(255,255,255,.22);border-radius:14px;padding:11px 13px;font-size:13px}
+.status.cta{background:var(--lime);color:var(--lt);font-weight:500;cursor:pointer;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(214,242,58,.6)}50%{box-shadow:0 0 0 8px rgba(214,242,58,0)}}
 @media(prefers-reduced-motion:reduce){.status.cta{animation:none}}
-.legend i{box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
-.quick label{font-size:12px;opacity:.9;display:block;margin-bottom:6px}
-.quick .inp{width:100%}
-.quick .inp input{font-size:18px}
-.right{display:flex;flex-direction:column;gap:16px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
-.kpi .t{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
-.tag{background:var(--lime);color:var(--limetext);font-size:11px;border-radius:6px;padding:2px 7px;font-weight:500}
-.kpi .v{font-size:28px;font-weight:300;margin-top:14px;word-break:break-all}
-.two{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
-h2{margin:0 0 14px;font-size:15px;font-weight:500}
+.quick label{font-size:12px;display:block;margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.kpi{margin:0;padding:16px;border-radius:22px}
+.kpi .t{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);font-weight:400;gap:6px}
+.kpi .v{font-size:30px;font-weight:300;letter-spacing:-1px;margin-top:12px;word-break:break-all}
+.tag{background:var(--lime);color:var(--lt);font-size:11px;border-radius:8px;padding:2px 8px;font-weight:500;font-style:normal;white-space:nowrap}
+h2{margin:0 0 12px;font-size:16px;font-weight:500}
 .field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .field:last-child{border-bottom:0}
-.field label{font-size:14px;display:flex;align-items:center;gap:8px}
+.field label{font-size:14px;font-weight:400;display:flex;align-items:center;gap:8px}
 .field label i{width:9px;height:9px;border-radius:50%;display:inline-block}
-.inp{display:flex;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:0 10px;width:150px}
+.inp{display:flex;align-items:center;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:14px;padding:0 10px;width:150px;color:var(--text)}
 .inp span{color:var(--muted);font-size:14px}
-.inp input{border:0;background:transparent;color:var(--text);font:inherit;font-size:15px;width:100%;padding:9px 6px;outline:0;text-align:right;min-width:0}
-.inp:focus-within{border-color:var(--c2);box-shadow:0 0 0 3px rgba(106,160,212,.25)}
-.income .inp{width:170px}
+.inp input{border:0;background:transparent;color:var(--text);font:inherit;font-size:16px;width:100%;padding:10px 6px;outline:0;text-align:right;min-width:0}
+.inp:focus-within{border-color:#7fb0de;box-shadow:0 0 0 3px rgba(106,160,212,.28)}
+.quick .inp{width:100%}
+.quick .inp input{font-size:18px;text-align:left}
+.txt{width:100%;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:16px;color:var(--text);outline:0;margin-bottom:12px}
+.lbl{font-size:12px;color:var(--muted);display:block;margin:4px 0 6px}
+.btn{width:100%;background:var(--lime);color:var(--lt);border:0;border-radius:14px;padding:13px;font:inherit;font-weight:500;font-size:15px;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);margin-top:6px}
+.vb{display:flex;gap:10px;align-items:flex-end;height:230px}
+.vc{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;font-size:11px;color:var(--muted);min-width:0}
+.vt{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.vt b{width:100%;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(176,206,234,.5));border:1px solid #fff;min-height:4px;transition:height .5s}
+.vt b.hi{background:linear-gradient(180deg,#d6f23a,rgba(214,242,58,.25));border-color:#d6f23a}
+.vt .tag{font-size:12px}
+.chart{display:flex;align-items:flex-end;gap:5px;height:200px}
+.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;font-size:9px;color:var(--muted);min-width:0}
+.chart b{width:100%;background:linear-gradient(180deg,#8fb8e0,#bcd6ee);border-radius:6px 6px 0 0;min-height:2px;transition:height .5s}
+.chart div:last-child b{background:var(--lime)}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
 .bar{margin:12px 0}
 .bar .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
-.bar .row em{font-style:normal;color:var(--muted)}
 .track{height:12px;background:var(--line);border-radius:8px;overflow:hidden}
-.fill{height:100%;border-radius:8px;transition:width .5s ease}
-.hl{background:var(--card2)}
-.hl .num{font-size:40px;font-weight:300;line-height:1.1;word-break:break-all}
-.hl .sub{font-size:13px;color:var(--muted);margin-top:6px}
-.gauge{margin-top:16px;height:14px;background:var(--line);border-radius:8px;overflow:hidden}
-.gauge div{height:100%;background:var(--lime);border-radius:8px;transition:width .5s ease}
-.reset{margin-top:14px;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
-.acct{position:relative}
-.acct-btn{display:flex;align-items:center;gap:8px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:6px 14px 6px 6px;font:inherit;font-size:13px;cursor:pointer}
-.av{width:28px;height:28px;border-radius:50%;background:var(--lime);color:var(--limetext);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
-.pop{display:none;position:absolute;right:0;top:48px;width:270px;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.14);z-index:20}
-.pop.open{display:block}
-.pop h2{margin-bottom:10px}
-.pop label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
-.pop input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px;color:var(--text);outline:0}
-.pop input:focus{border-color:var(--c2)}
-.pop .save{margin-top:14px;width:100%;background:var(--lime);color:var(--limetext);border:0;border-radius:12px;padding:10px;font:inherit;font-weight:500;cursor:pointer}
-@media(max-width:960px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}header{flex-wrap:wrap;gap:10px}.tabs{order:3;width:100%;overflow-x:auto}}
+.fill{height:100%;border-radius:8px;transition:width .5s}
+.gauge{margin-top:14px;height:14px;background:var(--line);border-radius:8px;overflow:hidden}
+.gauge div{height:100%;background:var(--lime);border-radius:8px;transition:width .5s}
+.rate{font-size:44px;font-weight:300;line-height:1.1}
+.tip{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tip:last-child{border-bottom:0}
+.tip .tag{height:fit-content;margin-top:2px}
+.tip.alert .tag{background:var(--red);color:#fff}
+.tip.watch .tag{background:#f3c969}
+.tip.info .tag{background:#a9cdee}
+.tip b{font-weight:500;font-size:15px}
+.tip p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.bigav{width:76px;height:76px;border-radius:50%;background:var(--lime);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:600;margin:0 auto 16px;border:3px solid #fff;box-shadow:0 6px 18px rgba(100,130,160,.25)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));z-index:30}
+.nbar{display:flex;background:rgba(255,255,255,.85);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #fff;border-radius:28px;box-shadow:0 10px 30px rgba(90,120,150,.25);padding:6px;gap:4px}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:9px 0;border-radius:22px;color:var(--muted);font:inherit;font-size:11px;cursor:pointer;transition:background .2s}
+.nb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nb.on{background:var(--lime);color:var(--lt);font-weight:500}
 </style>
 </head>
 <body>
 <div class="app">
-<header><div class="logo">Budgetly.</div><div class="tabs"><span class="on" data-tab="budget" tabindex="0" role="button">My Budget</span><span data-tab="analytics" tabindex="0" role="button">Analytics</span><span data-tab="insights" tabindex="0" role="button">Insights</span></div>
-<div class="acct"><button class="acct-btn" id="acctBtn" aria-haspopup="true"><span class="av" id="av">A</span>Account</button>
-<div class="pop" id="pop"><h2>My account</h2><label for="nm">Name</label><input id="nm" placeholder="Your name"><label for="em">Email</label><input id="em" type="email" placeholder="you@example.com"><button class="save" id="saveAcct">Save</button></div></div></header>
-<div class="grid">
-  <aside class="card panel">
-    <div><h1><span id="hi">Hello!</span><small>Plan your month</small></h1></div>
-    <p>Enter your salary and expenses to see where your money goes.</p>
+<header><div class="logo">Budgetly.</div><button class="avb" id="avb" aria-label="Account">A</button></header>
+
+<section class="page on" id="p-home">
+  <div class="card panel">
+    <h1><span id="hi">Hello!</span><small>Plan your month</small></h1>
+    <p>Enter your salary to see where your money goes.</p>
     <div class="quick"><label for="salary2">Monthly salary</label><div class="inp"><span>₹</span><input id="salary2" type="number" inputmode="decimal" min="0" placeholder="Enter your salary"></div></div>
-    <div class="donut"><svg width="220" height="220" viewBox="0 0 220 220" id="ring"></svg>
-      <div class="mid"><div class="pill" id="pct">0%</div><span id="ofx">₹0 of ₹0</span></div></div>
+    <div class="donut"><svg width="220" height="220" viewBox="0 0 220 220" id="ring"></svg><div class="mid"><div class="pill" id="pct">0%</div><span id="ofx">₹0 of ₹0</span></div></div>
     <div class="legend" id="legend"></div>
-    <div class="score"><small>Money left this month</small><div class="big" id="left">₹0</div></div>
-    <div class="status" id="status" tabindex="0">Add your salary to get started.</div>
-  </aside>
-  <main class="right">
-    <div id="v-budget" class="right">
-    <div class="kpis">
-      <div class="kpi"><div class="t">Total income<span class="tag">monthly</span></div><div class="v" id="k1">₹0</div></div>
-      <div class="kpi"><div class="t">Total expenses<span class="tag" id="t2">0%</span></div><div class="v" id="k2">₹0</div></div>
-      <div class="kpi"><div class="t">Savings<span class="tag" id="t3">0%</span></div><div class="v" id="k3">₹0</div></div>
-      <div class="kpi"><div class="t">Yearly savings<span class="tag">×12</span></div><div class="v" id="k4">₹0</div></div>
-    </div>
-    <div class="two">
-      <section class="card">
-        <h2>Income</h2>
-        <div class="field income"><label>Monthly salary</label><div class="inp"><span>₹</span><input id="salary" type="number" inputmode="decimal" min="0" placeholder="0"></div></div>
-        <div class="field income"><label>Other income</label><div class="inp"><span>₹</span><input id="other" type="number" inputmode="decimal" min="0" placeholder="0"></div></div>
-        <h2 style="margin-top:22px">Monthly expenses</h2>
-        <div id="fields"></div>
-        <button class="reset" id="reset">Reset all</button>
-      </section>
-      <section class="card">
-        <h2>Spending breakdown</h2>
-        <div id="bars"></div>
-        <div class="card hl" style="margin-top:18px">
-          <h2 style="margin-bottom:6px">Savings rate</h2>
-          <div class="num" id="rate">0%</div>
-          <div class="sub" id="ratesub">of your income stays with you</div>
-          <div class="gauge"><div id="gbar" style="width:0%"></div></div>
-        </div>
-      </section>
-    </div>
-    </div>
-    <div id="v-analytics" class="right" hidden>
-      <div class="kpis">
-        <div class="kpi"><div class="t">Daily spending</div><div class="v" id="a1">₹0</div></div>
-        <div class="kpi"><div class="t">Largest expense</div><div class="v" id="a2" style="font-size:22px;line-height:1.6">–</div></div>
-        <div class="kpi"><div class="t">EMI + rent of income</div><div class="v" id="a3">0%</div></div>
-        <div class="kpi"><div class="t">Yearly expenses</div><div class="v" id="a4">₹0</div></div>
-      </div>
-      <div class="two">
-        <section class="card"><h2>Savings growth · next 12 months</h2><div class="chart" id="chart"></div><p class="note" id="ctot"></p></section>
-        <section class="card"><h2>Share of total spending</h2><div id="share"></div></section>
-      </div>
-    </div>
-    <div id="v-insights" class="right" hidden>
-      <section class="card"><h2>Personalised insights</h2><div id="tips"></div></section>
-    </div>
-  </main>
+    <div><small style="font-size:12px;opacity:.9">Money left this month</small><div class="big" id="left">₹0</div></div>
+    <div class="status" id="status" tabindex="0">Enter your salary above to get started</div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="t">Total income<span class="tag">monthly</span></div><div class="v" id="k1">₹0</div></div>
+    <div class="kpi"><div class="t">Expenses<span class="tag" id="t2">0%</span></div><div class="v" id="k2">₹0</div></div>
+    <div class="kpi"><div class="t">Savings<span class="tag" id="t3">0%</span></div><div class="v" id="k3">₹0</div></div>
+    <div class="kpi"><div class="t">Yearly savings<span class="tag">×12</span></div><div class="v" id="k4">₹0</div></div>
+  </div>
+</section>
+
+<section class="page" id="p-budget">
+  <div class="card"><h2>Income</h2>
+    <div class="field"><label>Monthly salary</label><div class="inp"><span>₹</span><input id="salary" type="number" inputmode="decimal" min="0" placeholder="0"></div></div>
+    <div class="field"><label>Other income</label><div class="inp"><span>₹</span><input id="other" type="number" inputmode="decimal" min="0" placeholder="0"></div></div>
+  </div>
+  <div class="card"><h2>Monthly expenses</h2><div id="fields"></div><button class="btn ghost" id="reset">Reset all</button></div>
+  <div class="card"><h2>Spending breakdown</h2><div class="vb" id="vb"></div></div>
+  <div class="card"><h2>Savings rate</h2><div class="rate" id="rate">0%</div><div class="note" style="margin-top:4px">of your income stays with you</div><div class="gauge"><div id="gbar" style="width:0%"></div></div></div>
+</section>
+
+<section class="page" id="p-analytics">
+  <div class="kpis">
+    <div class="kpi"><div class="t">Daily spending</div><div class="v" id="a1">₹0</div></div>
+    <div class="kpi"><div class="t">Largest expense</div><div class="v" id="a2" style="font-size:20px;line-height:1.7">–</div></div>
+    <div class="kpi"><div class="t">EMI + rent</div><div class="v" id="a3">0%</div></div>
+    <div class="kpi"><div class="t">Yearly expenses</div><div class="v" id="a4">₹0</div></div>
+  </div>
+  <div class="card"><h2>Savings growth · next 12 months</h2><div class="chart" id="chart"></div><p class="note" id="ctot"></p></div>
+  <div class="card"><h2>Share of total spending</h2><div id="share"></div></div>
+</section>
+
+<section class="page" id="p-insights">
+  <div class="card"><h2>Personalised insights</h2><div id="tips"></div></div>
+</section>
+
+<section class="page" id="p-account">
+  <div class="card"><div class="bigav" id="bigav">A</div>
+    <label class="lbl" for="nm">Name</label><input class="txt" id="nm" placeholder="Your name">
+    <label class="lbl" for="em">Email</label><input class="txt" id="em" type="email" placeholder="you@example.com">
+    <button class="btn" id="saveAcct">Save</button>
+    <p class="note" id="saved">Your details stay on this device only.</p>
+  </div>
+</section>
 </div>
-</div>
+
+<nav><div class="nbar">
+  <button class="nb on" data-p="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button class="nb" data-p="budget"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg>Budget</button>
+  <button class="nb" data-p="analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Analytics</button>
+  <button class="nb" data-p="insights"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.3 1 2.5h6c0-1.2.3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Insights</button>
+</div></nav>
+
 <script>
-const cats=[["emi","EMI / Loans","var(--c1)"],["home","Home expenses","var(--c2)"],["rent","Rent","var(--c3)"],["vehicle","Vehicle expenses","var(--c4)"],["family","Family expenses","var(--c5)"]];
+const cats=[["emi","EMI / Loans","#4f87c4"],["home","Home expenses","#7fb0de"],["rent","Rent","#a9cdee"],["vehicle","Vehicle expenses","#c6e05a"],["family","Family expenses","#d6f23a"]];
 const ids=["salary","other",...cats.map(c=>c[0])];
+const pages=["home","budget","analytics","insights","account"];
 const $=i=>document.getElementById(i);
 const fmt=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const val=i=>Math.max(0,parseFloat($(i).value)||0);
 $("fields").innerHTML=cats.map(c=>`<div class="field"><label><i style="background:${c[2]}"></i>${c[1]}</label><div class="inp"><span>₹</span><input id="${c[0]}" type="number" inputmode="decimal" min="0" placeholder="0"></div></div>`).join("");
 try{const s=JSON.parse(localStorage.getItem("budget")||"{}");ids.forEach(i=>{if(s[i])$(i).value=s[i]})}catch(e){}
-function val(i){return Math.max(0,parseFloat($(i).value)||0)}
+
+function show(n){if(!pages.includes(n))n="home";
+  pages.forEach(p=>$("p-"+p).classList.toggle("on",p===n));
+  document.querySelectorAll(".nb").forEach(b=>b.classList.toggle("on",b.dataset.p===n));
+  $("avb").classList.toggle("act",n==="account");window.scrollTo(0,0)}
+function go(n){try{location.hash=n}catch(e){}show(n)}
+document.querySelectorAll(".nb").forEach(b=>b.onclick=()=>go(b.dataset.p));
+$("avb").onclick=()=>go("account");
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+
 function calc(){
   const income=val("salary")+val("other");
   const items=cats.map(c=>({k:c[0],n:c[1],col:c[2],v:val(c[0])}));
-  const spent=items.reduce((a,b)=>a+b.v,0);
-  const left=income-spent;
-  const pct=income?spent/income*100:0;
-  const rate=income?Math.max(0,left/income*100):0;
-  extra(income,items,spent,left,rate);$("k1").textContent=fmt(income);$("k2").textContent=fmt(spent);$("k3").textContent=fmt(left);$("k4").textContent=fmt(Math.max(0,left)*12);
+  const spent=items.reduce((a,b)=>a+b.v,0),left=income-spent;
+  const pct=income?spent/income*100:0,rate=income?Math.max(0,left/income*100):0,sv=Math.max(left,0);
+  $("k1").textContent=fmt(income);$("k2").textContent=fmt(spent);$("k3").textContent=fmt(left);$("k4").textContent=fmt(sv*12);
   $("t2").textContent=pct.toFixed(0)+"%";$("t3").textContent=rate.toFixed(0)+"%";
   $("pct").textContent=pct.toFixed(0)+"%";$("ofx").textContent=fmt(spent)+" of "+fmt(income);
   const l=$("left");l.textContent=fmt(left);l.className="big"+(left<0?" neg":"");
   $("rate").textContent=rate.toFixed(0)+"%";$("gbar").style.width=Math.min(100,rate)+"%";
-  $("status").classList.toggle("cta",!income);$("status").textContent=!income?"Enter your salary above to get started ↑":left<0?"You are over budget by "+fmt(-left)+". Try trimming a category.":rate>=20?"Great job! You are saving "+rate.toFixed(0)+"% of your income.":"You are saving "+rate.toFixed(0)+"%. Aim for 20% or more if you can.";
-  // ring
-  const R=85,C=2*Math.PI*R;let off=0;
-  let svg=`<circle cx="110" cy="110" r="${R}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="16"/>`;
-  const base=Math.max(income,spent);
-  items.forEach(it=>{if(!it.v||!base)return;const len=it.v/base*C;
-    svg+=`<circle cx="110" cy="110" r="${R}" fill="none" stroke="${it.col}" stroke-width="16" stroke-dasharray="${Math.max(0,len-2)} ${C}" stroke-dashoffset="${-off}"/>`;off+=len});
+  $("status").classList.toggle("cta",!income);
+  $("status").textContent=!income?"Enter your salary above to get started ↑":left<0?"You are over budget by "+fmt(-left)+". Try trimming a category.":rate>=20?"Great job! You are saving "+rate.toFixed(0)+"% of your income.":"You are saving "+rate.toFixed(0)+"%. Aim for 20% or more if you can.";
+  const R=85,C=2*Math.PI*R,base=Math.max(income,spent);let off=0;
+  let svg=`<circle cx="110" cy="110" r="${R}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="16"/>`;
+  items.forEach(it=>{if(!it.v||!base)return;const len=it.v/base*C;svg+=`<circle cx="110" cy="110" r="${R}" fill="none" stroke="${it.col}" stroke-width="16" stroke-dasharray="${Math.max(0,len-2)} ${C}" stroke-dashoffset="${-off}"/>`;off+=len});
   $("ring").innerHTML=svg;
   $("legend").innerHTML=items.slice(0,3).map(i=>`<div><span><i style="background:${i.col}"></i>${i.n.split(" ")[0]}</span><b>${fmt(i.v)}</b></div>`).join("");
-  // bars
-  $("bars").innerHTML=items.map(i=>{const p=income?i.v/income*100:0;return `<div class="bar"><div class="row"><span>${i.n}</span><span>${fmt(i.v)} <em>· ${p.toFixed(1)}%</em></span></div><div class="track"><div class="fill" style="width:${Math.min(100,p)}%;background:${i.col}"></div></div></div>`}).join("");
-  if(document.activeElement!==$("salary2"))$("salary2").value=$("salary").value;
-  try{const s={};ids.forEach(i=>s[i]=$(i).value);localStorage.setItem("budget",JSON.stringify(s))}catch(e){}
-}
-ids.forEach(i=>$(i).addEventListener("input",calc));
-$("salary2").addEventListener("input",()=>{$("salary").value=$("salary2").value;calc()});
-$("reset").onclick=()=>{ids.forEach(i=>$(i).value="");calc()};
-function show(n){document.querySelectorAll('.tabs span').forEach(t=>t.classList.toggle('on',t.dataset.tab===n));['budget','analytics','insights'].forEach(v=>$('v-'+v).hidden=v!==n)}
-document.querySelectorAll('.tabs span').forEach(t=>{t.onclick=()=>show(t.dataset.tab);t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(t.dataset.tab)}}});
-function extra(income,items,spent,left,rate){
+  // budget chart
+  const mx=Math.max(...items.map(i=>i.v),1),big=items.reduce((a,b)=>b.v>a.v?b:a);
+  $("vb").innerHTML=items.map(i=>{const hi=spent&&i===big;return `<div class="vc"><div class="vt">${hi?`<em class="tag">${fmt(i.v)}</em>`:""}<b class="${hi?"hi":""}" style="height:${i.v/mx*85}%"></b></div><span>${i.n.split(" ")[0]}</span></div>`}).join("");
+  // analytics
   const g=k=>items.find(i=>i.k===k).v;
-  const big=items.slice().sort((a,b)=>b.v-a.v)[0];
-  $("a1").textContent=fmt(spent/30);
-  $("a2").textContent=spent?big.n:"–";
-  $("a3").textContent=income?((g("emi")+g("rent"))/income*100).toFixed(0)+"%":"0%";
-  $("a4").textContent=fmt(spent*12);
-  const m=new Date().getMonth(),sv=Math.max(left,0);let h="";
-  for(let i=1;i<=12;i++){const v=sv*i;const nm=new Date(2000,(m+i)%12,1).toLocaleString("en",{month:"short"});h+=`<div title="${fmt(v)}"><b style="height:${v/(sv*12||1)*80}%"></b>${nm}</div>`}
+  $("a1").textContent=fmt(spent/30);$("a2").textContent=spent?big.n:"–";
+  $("a3").textContent=income?((g("emi")+g("rent"))/income*100).toFixed(0)+"%":"0%";$("a4").textContent=fmt(spent*12);
+  const m=new Date().getMonth();let h="";
+  for(let i=1;i<=12;i++){const v=sv*i,nm=new Date(2000,(m+i)%12,1).toLocaleString("en",{month:"short"});h+=`<div title="${fmt(v)}"><b style="height:${v/(sv*12||1)*80}%"></b>${nm}</div>`}
   $("chart").innerHTML=h;
   $("ctot").textContent=sv?"In 12 months you could have saved "+fmt(sv*12)+".":"No savings to project yet. Add your income and expenses.";
   $("share").innerHTML=items.map(i=>{const p=spent?i.v/spent*100:0;return `<div class="bar"><div class="row"><span>${i.n}</span><span>${p.toFixed(1)}%</span></div><div class="track"><div class="fill" style="width:${p}%;background:${i.col}"></div></div></div>`}).join("");
+  // insights
   const t=[],L={good:"Good",watch:"Watch",alert:"Alert",info:"Info"};
-  if(!income)t.push(["watch","Add your income","Enter your salary on the My Budget tab to unlock personalised insights."]);
+  if(!income)t.push(["watch","Add your income","Enter your salary on the Home or Budget page to unlock personalised insights."]);
   else{
     if(left<0)t.push(["alert","You are overspending","Expenses exceed income by "+fmt(-left)+" every month. Start by reducing "+big.n.toLowerCase()+", your largest category."]);
     t.push(rate>=20?["good","Healthy savings rate","You save "+rate.toFixed(0)+"% of your income. A common target is 20% or more."]:rate>=10?["watch","Savings could be higher","You save "+rate.toFixed(0)+"%. Reaching 20% would mean saving "+fmt(income*.2-sv)+" more each month."]:["alert","Low savings rate","Only "+rate.toFixed(0)+"% of income is saved. Aim for 10% first, then 20%."]);
@@ -233,20 +227,20 @@ function extra(income,items,spent,left,rate){
       t.push(["info","Largest expense",big.n+" is "+(big.v/spent*100).toFixed(0)+"% of your spending ("+fmt(big.v)+" a month)."])}
   }
   $("tips").innerHTML=t.map(x=>`<div class="tip ${x[0]}"><span class="tag">${L[x[0]]}</span><div><b>${x[1]}</b><p>${x[2]}</p></div></div>`).join("");
+  if(document.activeElement!==$("salary2"))$("salary2").value=$("salary").value;
+  try{const s={};ids.forEach(i=>s[i]=$(i).value);localStorage.setItem("budget",JSON.stringify(s))}catch(e){}
 }
-function goSalary(){if(val("salary")||val("other"))return;show("budget");const s=$("salary2");s.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>s.focus({preventScroll:true}),450)}
-$("status").onclick=goSalary;$("status").onkeydown=e=>{if(e.key==="Enter")goSalary()};
+ids.forEach(i=>$(i).addEventListener("input",calc));
+$("salary2").addEventListener("input",()=>{$("salary").value=$("salary2").value;calc()});
+$("reset").onclick=()=>{ids.forEach(i=>$(i).value="");calc()};
+$("status").onclick=()=>{if(!val("salary")&&!val("other"))$("salary2").focus()};
 function acct(){let a={};try{a=JSON.parse(localStorage.getItem("acct")||"{}")}catch(e){}
   $("nm").value=a.name||"";$("em").value=a.email||"";
-  $("hi").textContent=a.name?"Hello, "+a.name.split(" ")[0]+"!":"Hello!";
-  $("av").textContent=(a.name||"A").trim().charAt(0).toUpperCase()||"A"}
-$("acctBtn").onclick=e=>{e.stopPropagation();$("pop").classList.toggle("open")};
-$("pop").onclick=e=>e.stopPropagation();
-document.addEventListener("click",()=>$("pop").classList.remove("open"));
+  const ch=(a.name||"A").trim().charAt(0).toUpperCase()||"A";
+  $("hi").textContent=a.name?"Hello, "+a.name.split(" ")[0]+"!":"Hello!";$("avb").textContent=ch;$("bigav").textContent=ch}
 $("saveAcct").onclick=()=>{try{localStorage.setItem("acct",JSON.stringify({name:$("nm").value.trim(),email:$("em").value.trim()}))}catch(e){}
-  acct();$("pop").classList.remove("open")};
-acct();
-calc();
+  acct();$("saved").textContent="Saved. Your details stay on this device only."};
+acct();calc();show(location.hash.slice(1));
 </script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
